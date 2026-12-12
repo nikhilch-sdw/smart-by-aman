@@ -95,14 +95,18 @@ function enhanceServicesMegaMenu() {
     '#ecommerce-web-design': 'monitor'
   };
 
-  const pillars = cols.map((col) => {
+  const parentList = document.createElement('ul');
+  parentList.className = 'mega-parent-list';
+
+  cols.forEach((col) => {
     const titleLink = col.querySelector('.mega-col__title');
     const href = titleLink ? titleLink.getAttribute('href') || '#' : '#';
     const rawTitle = titleLink ? (titleLink.querySelector('span')?.textContent || titleLink.textContent).trim() : '';
     const title = rawTitle.replace(/^\d+\.\s*/, '');
     const matched = pillarIconBySlug.find((entry) => href.includes(entry.match));
     const icon = matched ? matched.icon : 'layers';
-    const links = Array.from(col.querySelectorAll('.mega-col__links a')).map((a) => {
+
+    const childLinks = Array.from(col.querySelectorAll('.mega-col__links a')).map((a) => {
       const linkHref = a.getAttribute('href') || '#';
       const hashIdx = linkHref.indexOf('#');
       const hash = hashIdx !== -1 ? linkHref.slice(hashIdx) : '';
@@ -112,88 +116,73 @@ function enhanceServicesMegaMenu() {
         icon: subIconByHash[hash] || icon
       };
     });
-    return { title, href, icon, links };
-  });
 
-  const currentPath = window.location.pathname || '';
-  const initialIndex = Math.max(
-    0,
-    pillars.findIndex((p) => p.href && currentPath.endsWith(p.href.replace(/^\.\.\//, '')))
-  );
+    const li = document.createElement('li');
+    li.className = 'mega-parent-item';
 
-  megaMenu.innerHTML = '';
-
-  const shell = document.createElement('div');
-  shell.className = 'mega-split';
-
-  const navList = document.createElement('div');
-  navList.className = 'mega-nav';
-
-  const panel = document.createElement('div');
-  panel.className = 'mega-panel';
-
-  const renderPanel = (idx) => {
-    const pillar = pillars[idx];
-    if (!pillar) return;
-
-    navList.querySelectorAll('.mega-nav__item').forEach((el, i) => {
-      el.classList.toggle('is-active', i === idx);
-    });
-
-    const linksHtml = pillar.links
+    const childItemsHtml = childLinks
       .map(
         (item) => `
           <li>
-            <a href="${escapeHtml(item.href)}" class="mega-panel__link">
-              <span class="mega-panel__link-icon" aria-hidden="true"><i data-lucide="${item.icon}"></i></span>
-              <span class="mega-panel__link-label">${escapeHtml(item.label)}</span>
-              <i data-lucide="arrow-up-right" class="mega-panel__link-arrow" aria-hidden="true"></i>
+            <a href="${escapeHtml(item.href)}" class="mega-child-link">
+              <span class="mega-child-link__icon" aria-hidden="true"><i data-lucide="${item.icon}"></i></span>
+              <span class="mega-child-link__label">${escapeHtml(item.label)}</span>
+              <i data-lucide="arrow-up-right" class="mega-child-link__arrow" aria-hidden="true"></i>
             </a>
           </li>`
       )
       .join('');
 
-    panel.innerHTML = `
-      <ul class="mega-panel__links">${linksHtml}</ul>
-      <div class="mega-panel__foot">
-        <a href="${escapeHtml(pillar.href)}" class="mega-panel__all">
-          <span>All ${escapeHtml(pillar.title)}</span>
-          <i data-lucide="arrow-right" aria-hidden="true"></i>
-        </a>
+    li.innerHTML = `
+      <a href="${escapeHtml(href)}" class="mega-parent-link">
+        <span class="mega-parent-link__main">
+          <span class="mega-parent-link__icon" aria-hidden="true"><i data-lucide="${icon}"></i></span>
+          <span>${escapeHtml(title)}</span>
+        </span>
+        <i data-lucide="chevron-right" class="mega-parent-link__chevron" aria-hidden="true"></i>
+      </a>
+      <div class="mega-child-menu" role="region" aria-label="${escapeHtml(title)} sub-services">
+        <div class="mega-child-menu__head">
+          <span>${escapeHtml(title)}</span>
+        </div>
+        <ul class="mega-child-list">${childItemsHtml}</ul>
+        <div class="mega-child-menu__foot">
+          <a href="${escapeHtml(href)}" class="mega-child-all">
+            <span>View ${escapeHtml(title)}</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
       </div>
     `;
 
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-  };
-
-  pillars.forEach((pillar, idx) => {
-    const item = document.createElement('a');
-    item.href = pillar.href;
-    item.className = 'mega-nav__item';
-    if (idx === initialIndex) item.classList.add('is-active');
-    item.innerHTML = `
-      <span class="mega-nav__main">
-        <span class="mega-nav__icon" aria-hidden="true"><i data-lucide="${pillar.icon}"></i></span>
-        <span>${escapeHtml(pillar.title)}</span>
-      </span>
-      <i data-lucide="chevron-right" class="mega-nav__chevron" aria-hidden="true"></i>
-    `;
-    item.addEventListener('mouseenter', () => renderPanel(idx));
-    item.addEventListener('focus', () => renderPanel(idx));
-    navList.appendChild(item);
+    parentList.appendChild(li);
   });
 
-  shell.appendChild(navList);
-  shell.appendChild(panel);
-  megaMenu.appendChild(shell);
+  megaMenu.innerHTML = '';
+  megaMenu.appendChild(parentList);
 
-  renderPanel(initialIndex);
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
 
-  const dropdownParent = megaMenu.closest('.nav-item--dropdown');
-  if (dropdownParent) {
-    dropdownParent.addEventListener('mouseenter', () => renderPanel(initialIndex));
+function enhancePortfolioDropdown() {
+  const pfMenu = document.getElementById('portfolio-dropdown-menu');
+  if (!pfMenu || pfMenu.dataset.enhanced === 'true') return;
+  pfMenu.dataset.enhanced = 'true';
+
+  pfMenu.querySelectorAll('.pf-dropdown-link').forEach((link) => {
+    if (!link.querySelector('.pf-dropdown-link__arrow')) {
+      const arrow = document.createElement('i');
+      arrow.setAttribute('data-lucide', 'arrow-up-right');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.className = 'pf-dropdown-link__arrow';
+      link.appendChild(arrow);
+    }
+  });
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
   }
 }
 
@@ -202,6 +191,7 @@ function enhanceServicesMegaMenu() {
    -------------------------------------------------------------------------- */
 function initHeaderAndNavigation() {
   enhanceServicesMegaMenu();
+  enhancePortfolioDropdown();
 
   const header = document.getElementById('site-header');
   const dropdownItems = Array.from(document.querySelectorAll('.nav-item--dropdown'));
