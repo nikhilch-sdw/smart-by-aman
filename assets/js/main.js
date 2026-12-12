@@ -47,16 +47,72 @@ function enhanceServicesMegaMenu() {
   const cols = Array.from(megaMenu.querySelectorAll('.mega-col'));
   if (!cols.length) return;
 
+  const pillarIconBySlug = [
+    { match: 'seo-services', icon: 'search' },
+    { match: 'social-media-marketing', icon: 'users' },
+    { match: 'performance-marketing', icon: 'bar-chart-2' },
+    { match: 'content-creation', icon: 'clapperboard' },
+    { match: 'web-design-development', icon: 'monitor' },
+    { match: 'ecommerce-marketing', icon: 'shopping-bag' }
+  ];
+
+  const subIconByHash = {
+    '#ai-seo': 'sparkles',
+    '#local-seo': 'map-pin',
+    '#technical-seo': 'code-2',
+    '#enterprise-seo': 'building-2',
+    '#b2b-seo': 'briefcase',
+    '#lead-generation-seo': 'target',
+    '#link-building': 'award',
+    '#international-seo': 'globe',
+    '#social-media-management': 'layers',
+    '#instagram-marketing': 'sparkles',
+    '#facebook-marketing': 'users',
+    '#linkedin-management': 'briefcase',
+    '#youtube-management': 'clapperboard',
+    '#social-media-advertising': 'zap',
+    '#google-ads': 'search',
+    '#meta-ads': 'layers',
+    '#youtube-ads': 'clapperboard',
+    '#linkedin-ads': 'briefcase',
+    '#lead-generation-campaigns': 'target',
+    '#remarketing': 'zap',
+    '#graphic-designing': 'award',
+    '#content-writing': 'send',
+    '#video-editing': 'clapperboard',
+    '#reels-production': 'sparkles',
+    '#creative-ad-design': 'zap',
+    '#custom-website-design': 'monitor',
+    '#wordpress-development': 'layers',
+    '#shopify-development': 'shopping-bag',
+    '#woocommerce-development': 'compass',
+    '#landing-page-design': 'target',
+    '#website-redesign': 'zap',
+    '#ecommerce-seo': 'search',
+    '#ecommerce-ppc': 'zap',
+    '#shopify-seo': 'shopping-bag',
+    '#store-optimization': 'bar-chart-2',
+    '#ecommerce-web-design': 'monitor'
+  };
+
   const pillars = cols.map((col) => {
     const titleLink = col.querySelector('.mega-col__title');
     const href = titleLink ? titleLink.getAttribute('href') || '#' : '#';
     const rawTitle = titleLink ? (titleLink.querySelector('span')?.textContent || titleLink.textContent).trim() : '';
     const title = rawTitle.replace(/^\d+\.\s*/, '');
-    const links = Array.from(col.querySelectorAll('.mega-col__links a')).map((a) => ({
-      label: a.textContent.trim(),
-      href: a.getAttribute('href') || '#'
-    }));
-    return { title, href, links };
+    const matched = pillarIconBySlug.find((entry) => href.includes(entry.match));
+    const icon = matched ? matched.icon : 'layers';
+    const links = Array.from(col.querySelectorAll('.mega-col__links a')).map((a) => {
+      const linkHref = a.getAttribute('href') || '#';
+      const hashIdx = linkHref.indexOf('#');
+      const hash = hashIdx !== -1 ? linkHref.slice(hashIdx) : '';
+      return {
+        label: a.textContent.trim(),
+        href: linkHref,
+        icon: subIconByHash[hash] || icon
+      };
+    });
+    return { title, href, icon, links };
   });
 
   const currentPath = window.location.pathname || '';
@@ -85,11 +141,20 @@ function enhanceServicesMegaMenu() {
     });
 
     const linksHtml = pillar.links
-      .map((item) => `<a href="${escapeHtml(item.href)}" class="mega-panel__link">${escapeHtml(item.label)}</a>`)
+      .map(
+        (item) => `
+          <li>
+            <a href="${escapeHtml(item.href)}" class="mega-panel__link">
+              <span class="mega-panel__link-icon" aria-hidden="true"><i data-lucide="${item.icon}"></i></span>
+              <span class="mega-panel__link-label">${escapeHtml(item.label)}</span>
+              <i data-lucide="arrow-up-right" class="mega-panel__link-arrow" aria-hidden="true"></i>
+            </a>
+          </li>`
+      )
       .join('');
 
     panel.innerHTML = `
-      <div class="mega-panel__links">${linksHtml}</div>
+      <ul class="mega-panel__links">${linksHtml}</ul>
       <div class="mega-panel__foot">
         <a href="${escapeHtml(pillar.href)}" class="mega-panel__all">
           <span>All ${escapeHtml(pillar.title)}</span>
@@ -109,8 +174,11 @@ function enhanceServicesMegaMenu() {
     item.className = 'mega-nav__item';
     if (idx === initialIndex) item.classList.add('is-active');
     item.innerHTML = `
-      <span>${escapeHtml(pillar.title)}</span>
-      <i data-lucide="chevron-right" aria-hidden="true"></i>
+      <span class="mega-nav__main">
+        <span class="mega-nav__icon" aria-hidden="true"><i data-lucide="${pillar.icon}"></i></span>
+        <span>${escapeHtml(pillar.title)}</span>
+      </span>
+      <i data-lucide="chevron-right" class="mega-nav__chevron" aria-hidden="true"></i>
     `;
     item.addEventListener('mouseenter', () => renderPanel(idx));
     item.addEventListener('focus', () => renderPanel(idx));
