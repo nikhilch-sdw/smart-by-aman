@@ -39,10 +39,102 @@ function escapeHtml(str) {
   });
 }
 
+function enhanceServicesMegaMenu() {
+  const megaMenu = document.getElementById('services-mega-menu');
+  if (!megaMenu || megaMenu.dataset.enhanced === 'true') return;
+  megaMenu.dataset.enhanced = 'true';
+
+  const cols = Array.from(megaMenu.querySelectorAll('.mega-col'));
+  if (!cols.length) return;
+
+  const pillars = cols.map((col) => {
+    const titleLink = col.querySelector('.mega-col__title');
+    const href = titleLink ? titleLink.getAttribute('href') || '#' : '#';
+    const rawTitle = titleLink ? (titleLink.querySelector('span')?.textContent || titleLink.textContent).trim() : '';
+    const title = rawTitle.replace(/^\d+\.\s*/, '');
+    const links = Array.from(col.querySelectorAll('.mega-col__links a')).map((a) => ({
+      label: a.textContent.trim(),
+      href: a.getAttribute('href') || '#'
+    }));
+    return { title, href, links };
+  });
+
+  const currentPath = window.location.pathname || '';
+  const initialIndex = Math.max(
+    0,
+    pillars.findIndex((p) => p.href && currentPath.endsWith(p.href.replace(/^\.\.\//, '')))
+  );
+
+  megaMenu.innerHTML = '';
+
+  const shell = document.createElement('div');
+  shell.className = 'mega-split';
+
+  const navList = document.createElement('div');
+  navList.className = 'mega-nav';
+
+  const panel = document.createElement('div');
+  panel.className = 'mega-panel';
+
+  const renderPanel = (idx) => {
+    const pillar = pillars[idx];
+    if (!pillar) return;
+
+    navList.querySelectorAll('.mega-nav__item').forEach((el, i) => {
+      el.classList.toggle('is-active', i === idx);
+    });
+
+    const linksHtml = pillar.links
+      .map((item) => `<a href="${escapeHtml(item.href)}" class="mega-panel__link">${escapeHtml(item.label)}</a>`)
+      .join('');
+
+    panel.innerHTML = `
+      <div class="mega-panel__links">${linksHtml}</div>
+      <div class="mega-panel__foot">
+        <a href="${escapeHtml(pillar.href)}" class="mega-panel__all">
+          <span>All ${escapeHtml(pillar.title)}</span>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    `;
+
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  };
+
+  pillars.forEach((pillar, idx) => {
+    const item = document.createElement('a');
+    item.href = pillar.href;
+    item.className = 'mega-nav__item';
+    if (idx === initialIndex) item.classList.add('is-active');
+    item.innerHTML = `
+      <span>${escapeHtml(pillar.title)}</span>
+      <i data-lucide="chevron-right" aria-hidden="true"></i>
+    `;
+    item.addEventListener('mouseenter', () => renderPanel(idx));
+    item.addEventListener('focus', () => renderPanel(idx));
+    navList.appendChild(item);
+  });
+
+  shell.appendChild(navList);
+  shell.appendChild(panel);
+  megaMenu.appendChild(shell);
+
+  renderPanel(initialIndex);
+
+  const dropdownParent = megaMenu.closest('.nav-item--dropdown');
+  if (dropdownParent) {
+    dropdownParent.addEventListener('mouseenter', () => renderPanel(initialIndex));
+  }
+}
+
 /* --------------------------------------------------------------------------
    1. Sticky Header, Services Mega Menu & Mobile Menu Drawer
    -------------------------------------------------------------------------- */
 function initHeaderAndNavigation() {
+  enhanceServicesMegaMenu();
+
   const header = document.getElementById('site-header');
   const dropdownItems = Array.from(document.querySelectorAll('.nav-item--dropdown'));
   const mobileToggle = document.getElementById('mobile-menu-toggle');
@@ -107,8 +199,10 @@ function initHeaderAndNavigation() {
       }
     });
 
-    item.querySelectorAll('.nav-mega-menu a, .pf-dropdown-menu a').forEach((link) => {
-      link.addEventListener('click', () => setDropdownState(false));
+    item.addEventListener('click', (e) => {
+      if (e.target.closest('.nav-mega-menu a, .pf-dropdown-menu a')) {
+        setDropdownState(false);
+      }
     });
   });
 
