@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /send-enquiry.php
+
+# Replace yourdomain.com with your live domain on Hostinger
+Sitemap: https://yourdomain.com/sitemap.xml
