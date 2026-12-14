@@ -291,7 +291,16 @@ function initSocialPortfolioCatalogue() {
       btn.setAttribute('aria-pressed', String(isMatch));
     });
 
-    gridEl.classList.remove('sm-catalogue-grid--brands');
+    gridEl.classList.remove(
+      'sm-catalogue-grid--brands',
+      'sm-catalogue-grid--creatives',
+      'sm-catalogue-grid--brand-logos',
+      'sm-catalogue-grid--product-catalogs',
+      'sm-catalogue-grid--business-cards',
+      'sm-catalogue-grid--hoarding-banners',
+      'sm-catalogue-grid--catalog-covers'
+    );
+    gridEl.classList.add(`sm-catalogue-grid--${currentCat}`);
     gridEl.classList.toggle('sm-catalogue-grid--catalog-covers', Boolean(category.isCatalogCovers));
 
     if (!categoryItems.length) {

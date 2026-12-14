@@ -10212,3 +10212,168 @@ textarea.form-control {
     grid-template-columns: 45px minmax(0, 1fr);
   }
 }
+
+/* ==========================================================================
+   OUR CLIENTS PAGE — BRAND LOGOS GRID
+   ========================================================================== */
+.clients-logos-section {
+  background-color: var(--color-bg);
+  padding-block: clamp(2.5rem, 4.2vw, 3.75rem);
+}
+
+.clients-logo-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.7rem, 1.2vw, 1rem);
+}
+
+.clients-logo-card {
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.clients-logo-card--light {
+  background-color: #FFFFFF;
+}
+
+.clients-logo-card--dark {
+  background-color: #000000;
+}
+
+.clients-logo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.clients-logo-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(212, 175, 55, 0.65);
+  box-shadow: var(--shadow-md);
+}
+
+.clients-logo-card:hover img {
+  transform: scale(1.04);
+}
+
+@media (max-width: 1199px) {
+  .clients-logo-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991px) {
+  .clients-logo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .clients-logo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .clients-logo-card {
+    border-radius: 12px;
+  }
+}
+
+/* ==========================================================================
+   PORTFOLIO CATALOGUE — OFFICIAL FORMAT SIZING PER CATEGORY TAB
+   ========================================================================== */
+
+/* 1. Creatives: Official Instagram Vertical Feed Post (4:5 portrait) */
+.sm-catalogue-grid--creatives {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sm-catalogue-grid--creatives .sm-cat-card__media {
+  aspect-ratio: 4 / 5;
+}
+
+.sm-catalogue-grid--creatives .sm-cat-card__media img {
+  object-fit: cover;
+}
+
+/* 2. Brand Logos: Official 1:1 Square Tiles (4-up compact grid) */
+.sm-catalogue-grid--brand-logos {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.8rem, 1.4vw, 1.1rem);
+}
+
+.sm-catalogue-grid--brand-logos .sm-cat-card__media {
+  aspect-ratio: 1 / 1;
+}
+
+/* 3. Product Catalogs: Official A4 Portrait Covers (210:297) */
+.sm-catalogue-grid--product-catalogs .sm-cover-card__media {
+  aspect-ratio: 210 / 297;
+  background-color: #FAF9F5;
+}
+
+.sm-catalogue-grid--product-catalogs .sm-cover-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 4. Business Cards: Official Visiting Card Front+Back Showcase (1:1 sheet) */
+.sm-catalogue-grid--business-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sm-catalogue-grid--business-cards .sm-cat-card__media {
+  aspect-ratio: 1 / 1;
+  padding: 0.45rem;
+  background-color: #FFFFFF;
+}
+
+/* 5. Hoarding Banners: Official Wide Billboard Ratio (12:5 landscape, 2-col) */
+.sm-catalogue-grid--hoarding-banners {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 1.4rem);
+}
+
+.sm-catalogue-grid--hoarding-banners .sm-cat-card__media {
+  aspect-ratio: 12 / 5;
+}
+
+@media (max-width: 991px) {
+  .sm-catalogue-grid--creatives,
+  .sm-catalogue-grid--business-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sm-catalogue-grid--brand-logos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sm-catalogue-grid--hoarding-banners {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .sm-catalogue-grid--creatives,
+  .sm-catalogue-grid--business-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sm-catalogue-grid--brand-logos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sm-catalogue-grid--hoarding-banners {
+    grid-template-columns: 1fr;
+  }
+}
