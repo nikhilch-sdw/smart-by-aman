@@ -10327,15 +10327,57 @@ textarea.form-control {
   object-fit: contain;
 }
 
-/* 4. Business Cards: Official Visiting Card Front+Back Showcase (1:1 sheet) */
+/* 4. Business Cards: Horizontal Front + Back Visiting Card Pair (1100:644 each, 2-col) */
 .sm-catalogue-grid--business-cards {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.9rem, 1.6vw, 1.25rem);
 }
 
-.sm-catalogue-grid--business-cards .sm-cat-card__media {
-  aspect-ratio: 1 / 1;
-  padding: 0.45rem;
-  background-color: #FFFFFF;
+.sm-catalogue-grid--business-cards .sm-cat-card__media--bcard {
+  aspect-ratio: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  padding: 0.7rem;
+  background-color: #F5F2EA;
+}
+
+.sm-catalogue-grid--business-cards .sm-bcard-face {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1100 / 644;
+  overflow: hidden;
+  border-radius: 7px;
+  box-shadow: 0 3px 10px rgba(11, 11, 15, 0.08);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sm-catalogue-grid--business-cards .sm-bcard-face img {
+  position: absolute;
+  width: 127.2727%;
+  max-width: none;
+  height: auto;
+  left: -13.4545%;
+  display: block;
+  object-fit: initial;
+  transition: none;
+}
+
+.sm-catalogue-grid--business-cards .sm-bcard-face--front img {
+  top: -8.0745%;
+}
+
+.sm-catalogue-grid--business-cards .sm-bcard-face--back img {
+  top: -108.6957%;
+}
+
+.sm-catalogue-grid--business-cards .sm-cat-card:hover .sm-bcard-face {
+  transform: scale(1.025);
+}
+
+.sm-catalogue-grid--business-cards .sm-cat-card:hover .sm-bcard-face img {
+  transform: none;
 }
 
 /* 5. Hoarding Banners: Official Wide Billboard Ratio (12:5 landscape, 2-col) */
@@ -10365,14 +10407,11 @@ textarea.form-control {
 
 @media (max-width: 640px) {
   .sm-catalogue-grid--creatives,
-  .sm-catalogue-grid--business-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .sm-catalogue-grid--brand-logos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .sm-catalogue-grid--business-cards,
   .sm-catalogue-grid--hoarding-banners {
     grid-template-columns: 1fr;
   }

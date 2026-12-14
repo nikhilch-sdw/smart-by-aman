@@ -381,6 +381,24 @@ function initSocialPortfolioCatalogue() {
         const safeTitle = escapeStr(item.title);
         const safeSrc = escapeStr(item.src);
 
+        if (currentCat === 'business-cards') {
+          return `
+            <article class="sm-cat-card" style="animation-delay:${Math.min(idx * 30, 240)}ms;">
+              <button type="button" class="sm-cat-card__media-trigger" data-item-index="${idx}" aria-label="View ${safeTitle}">
+                <div class="sm-cat-card__media sm-cat-card__media--bcard">
+                  <span class="sm-bcard-face sm-bcard-face--front">
+                    <img src="${safeSrc}" alt="${safeTitle} front" loading="lazy" />
+                  </span>
+                  <span class="sm-bcard-face sm-bcard-face--back">
+                    <img src="${safeSrc}" alt="" aria-hidden="true" loading="lazy" />
+                  </span>
+                  <span class="sm-cat-card__zoom" aria-hidden="true"><i data-lucide="maximize-2" width="15" height="15"></i></span>
+                </div>
+              </button>
+            </article>
+          `;
+        }
+
         return `
           <article class="sm-cat-card" style="animation-delay:${Math.min(idx * 30, 240)}ms;">
             <button type="button" class="sm-cat-card__media-trigger" data-item-index="${idx}" aria-label="View ${safeTitle}">
